@@ -1,0 +1,47 @@
+CONTROLE DE ENTRADA — MINISTÉRIO ADONAI
+Evento: Confraternização do Sítio — 05/12/2026
+Lista atual: 153 convidados
+
+ARQUIVOS
+- index.html: aplicação web e tela de entrada.
+- supabase-config.js: URL e chave pública anon/publishable do Supabase.
+- schema_supabase.sql: tabelas, permissões e políticas RLS.
+- seed_guests.sql: cadastro dos 153 convidados; pode executar novamente sem duplicar.
+
+1. CONFIGURAR O SUPABASE
+1. Abra seu projeto no Supabase e confira se a URL do projeto é
+   https://SEU-PROJETO.supabase.co (somente domínio; sem /rest/v1 ou /auth/v1).
+   O projeto configurado atualmente usa https://muvktubycbmaipuogrid.supabase.co.
+2. Em Project Settings > API (ou API Keys), copie a chave public/anon.
+3. Abra supabase-config.js e confira/substitua SUPABASE_URL e SUPABASE_ANON_KEY.
+   Use somente a chave public/anon. Nunca publique service_role/secret key.
+4. No SQL Editor, execute schema_supabase.sql. Depois execute seed_guests.sql.
+5. Em Authentication > Users, crie o usuário usando o e-mail e senha exatos
+   que serão digitados na tela. Se a confirmação de e-mail estiver habilitada,
+   confirme o usuário ou desative a confirmação em Authentication > Providers > Email.
+6. Se aparecer erro de tabela/permissão, execute os dois arquivos SQL novamente.
+   Para ver o motivo completo, consulte Database > Logs ou o texto na tela.
+
+2. TESTAR NO COMPUTADOR
+Abra index.html ou rode um servidor estático local. Entre com um usuário que
+exista em Authentication > Users. A lista deve mostrar 153 convidados. Marque
+uma entrada e confira se o total de presentes muda. Não existe cadastro de conta
+pela tela: as contas são criadas pelo administrador no Supabase.
+
+3. PUBLICAR NO GITHUB E RENDER
+1. Envie estes arquivos ao repositório GitHub (incluindo supabase-config.js).
+2. No Render, escolha New > Static Site e conecte o repositório.
+3. Build Command: deixe vazio. Publish Directory: .
+4. Clique em Create Static Site. O Render publica o index.html diretamente.
+5. Abra o endereço .onrender.com em um celular e entre com o usuário criado.
+   Futuras atualizações no GitHub serão publicadas pelo Render.
+
+OBSERVAÇÕES
+- GitHub guarda os arquivos; Render hospeda o site; Supabase autentica e guarda
+  convidados/presenças. As três partes devem apontar para o mesmo projeto.
+- A chave public/anon aparece no navegador por definição. A segurança depende
+  das políticas RLS do schema. Nunca inclua uma chave service_role no site.
+- Se o login falhar, a tela diferencia credenciais inválidas, e-mail não
+  confirmado, chave inválida e URL/caminho incorreto.
+- O login não funciona apenas por cadastrar uma URL: é necessário ter usuário
+  válido em Authentication > Users e a lista carregada na tabela ad_guests.
