@@ -541,7 +541,7 @@
   },
   {
     "number": 91,
-    "name": "LÚCIA MARIA",
+    "name": "AGATHA",
     "group_name": "FAMÍLIA 17",
     "is_child": false
   },
@@ -662,12 +662,6 @@
   {
     "number": 111,
     "name": "LUIZ SILVA",
-    "group_name": "INDIVIDUAIS",
-    "is_child": false
-  },
-  {
-    "number": 112,
-    "name": "VERÔNICA",
     "group_name": "INDIVIDUAIS",
     "is_child": false
   },
@@ -915,6 +909,24 @@
     "number": 153,
     "name": "LUIZ FERNANDO",
     "group_name": "INDIVIDUAIS",
+    "is_child": false
+  },
+  {
+    "number": 154,
+    "name": "Josué Franco dos Santos",
+    "group_name": "FAMÍLIA 22",
+    "is_child": false
+  },
+  {
+    "number": 155,
+    "name": "Edna J. Da Silva Franco",
+    "group_name": "FAMÍLIA 22",
+    "is_child": false
+  },
+  {
+    "number": 156,
+    "name": "Davi kalebe Franco dos Santos",
+    "group_name": "FAMÍLIA 22",
     "is_child": false
   }
 ]

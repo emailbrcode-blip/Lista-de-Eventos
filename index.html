@@ -12,7 +12,7 @@
 :root{--navy:#10233f;--blue:#1769aa;--sky:#e8f2fb;--silver:#e5e9ef;--ink:#182638;--muted:#64748b;--green:#16834b;--red:#b42318}
 *{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:var(--ink);font-family:Inter,Arial,sans-serif}
 header{background:linear-gradient(120deg,#0c1b31,#174a7d);color:white;padding:22px max(18px,calc((100% - 1080px)/2));}
-.brand{display:flex;align-items:center;gap:13px}.logo{width:54px;height:54px;border-radius:50%;border:2px solid #dce8f5;display:grid;place-items:center;font-weight:800;color:#fff;letter-spacing:-2px;background:#173e68}
+.brand{display:flex;align-items:center;gap:13px}.logo{width:66px;height:66px;object-fit:contain;border-radius:50%;background:#fff;padding:3px;border:2px solid #dce8f5}
 h1{font-size:19px;margin:0 0 4px}.sub{font-size:12px;color:#c9d8e8}.event{margin-top:18px;font-weight:700;font-size:14px;color:#fff}
 main{max-width:1080px;margin:22px auto;padding:0 16px 40px}.panel{background:#fff;border:1px solid #e1e7ef;border-radius:16px;padding:18px;box-shadow:0 5px 18px #12243a0a}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:15px}.stat{background:#fff;border:1px solid #e1e7ef;border-radius:14px;padding:15px}.stat b{display:block;font-size:27px;color:var(--blue)}.stat span{font-size:12px;color:var(--muted)}
@@ -21,10 +21,11 @@ main{max-width:1080px;margin:22px auto;padding:0 16px 40px}.panel{background:#ff
 .list{display:grid;gap:8px}.family{font-size:12px;font-weight:800;letter-spacing:.06em;color:#174a7d;background:#edf4fb;padding:10px 12px;border-radius:9px;margin-top:10px}
 .person{display:flex;align-items:center;gap:12px;border:1px solid #e6ebf1;border-radius:12px;padding:11px 12px;background:#fff}.num{font-size:12px;color:#64748b;font-weight:700;width:34px}.name{font-weight:600;flex:1}.meta{font-size:11px;color:#778397;margin-top:3px}.status{font-size:11px;font-weight:700;border-radius:30px;padding:5px 8px;background:#eef1f5;color:#64748b}.status.in{background:#e6f5ec;color:#137443}.check{border:0;border-radius:9px;padding:10px 12px;font-weight:700;background:var(--blue);color:#fff;cursor:pointer}.check.out{background:#e9eef4;color:#26364a}.check:disabled{opacity:.5;cursor:not-allowed}
 .small{font-size:12px;color:var(--muted)}.hidden{display:none!important}.login{max-width:420px;margin:35px auto}.login h2{margin-top:0}.login input{width:100%;margin:6px 0 10px}.primary{width:100%;background:var(--blue);color:white;border:0;border-radius:10px;padding:13px;font:inherit;font-weight:700;cursor:pointer}.msg{color:var(--red);font-size:12px;min-height:18px}.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.logout{border:1px solid #cbd5e1;background:white;border-radius:9px;padding:8px 11px;cursor:pointer}
-@media(max-width:560px){.stats{gap:7px}.stat{padding:11px}.stat b{font-size:23px}.stat span{font-size:10px}.person{gap:7px;padding:10px}.check{padding:9px;font-size:12px}.status{display:none}}
+.toolbar .add-person{background:#16834b;color:#fff;border:0;border-radius:10px;padding:11px 14px;font-weight:700;cursor:pointer}.actions{display:flex;gap:6px}.edit-btn,.delete-btn{border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:7px 9px;cursor:pointer}.delete-btn{color:#b42318}.editor{border:0;border-radius:16px;padding:22px;width:min(440px,calc(100% - 24px));box-shadow:0 20px 60px #10233f40}.editor::backdrop{background:#10233f88}.editor h2{margin:0 0 14px}.editor label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}.editor input:not([type=checkbox]),.editor select{font:inherit;width:100%;border:1px solid #cbd5e1;border-radius:9px;padding:11px}.editor-actions{display:flex;gap:8px;margin-top:16px}.editor-actions button{flex:1}
+@media(max-width:560px){.stats{gap:7px}.stat{padding:11px}.stat b{font-size:23px}.stat span{font-size:10px}.person{gap:7px;padding:10px;flex-wrap:wrap}.check{padding:9px;font-size:12px}.status{display:none}.actions{margin-left:auto}.toolbar .add-person{width:100%}}
 </style></head>
 <body>
-<header><div class="brand"><div class="logo">IA</div><div><h1>IGREJA EVANGÉLICA MINISTÉRIO ADONAI</h1><div class="sub">CONTROLE DE ACESSO • PORTARIA</div></div></div><div class="event">Confraternização do Sítio — 05/12/2026</div></header>
+<header><div class="brand"><img class="logo" src="./assets/iema-icon.png" alt="Emblema IEMA"><div><h1>IGREJA EVANGÉLICA MINISTÉRIO ADONAI</h1><div class="sub">CONTROLE DE ACESSO • PORTARIA</div></div></div><div class="event">Confraternização do Sítio — 05/12/2026</div></header>
 <main>
 <section id="login" class="panel login"><h2>Acesso da equipe</h2><p class="small">Entre com seu usuário autorizado para registrar as presenças.</p>
 <label class="small">E-mail</label><input id="email" type="email" autocomplete="username" placeholder="seuemail@exemplo.com" required>
@@ -32,12 +33,13 @@ main{max-width:1080px;margin:22px auto;padding:0 16px 40px}.panel{background:#ff
 <button id="loginBtn" class="primary">Entrar na portaria</button><div id="loginMsg" class="msg" role="status" aria-live="polite"></div></section>
 <section id="app" class="hidden">
 <div class="topline"><div><b>Lista oficial de convidados</b><div class="small" id="syncState">Conectando...</div></div><button class="logout" id="logoutBtn">Sair</button></div>
-<div class="stats"><div class="stat"><b id="total">153</b><span>Convidados</span></div><div class="stat"><b id="present">0</b><span>Presentes</span></div><div class="stat"><b id="pending">153</b><span>Pendentes</span></div></div>
+<div class="stats"><div class="stat"><b id="total">0</b><span>Convidados</span></div><div class="stat"><b id="present">0</b><span>Presentes</span></div><div class="stat"><b id="pending">0</b><span>Pendentes</span></div></div>
 <div class="progress"><i id="bar"></i></div>
-<div class="panel"><div class="toolbar"><input id="search" placeholder="Buscar nome ou número..." autocomplete="off"><select id="filter"><option value="all">Todos</option><option value="pending">Pendentes</option><option value="present">Presentes</option></select><select id="groupFilter"><option value="all">Todas as famílias</option></select></div><div id="list" class="list"></div></div>
+<div class="panel"><div class="toolbar"><input id="search" placeholder="Buscar nome ou número..." autocomplete="off"><select id="filter"><option value="all">Todos</option><option value="pending">Pendentes</option><option value="present">Presentes</option></select><select id="groupFilter"><option value="all">Todas as famílias</option></select><button id="addGuestBtn" class="add-person">+ Adicionar pessoa</button></div><div id="list" class="list"></div></div>
 <p class="small">As alterações são sincronizadas entre os celulares conectados. Confirme a entrada somente quando o convidado estiver na portaria.</p>
 </section>
 </main>
+<dialog id="guestDialog" class="editor"><form id="guestForm"><h2 id="guestDialogTitle">Adicionar pessoa</h2><label for="guestName">Nome</label><input id="guestName" maxlength="120" required><label for="guestGroup">Família / grupo</label><input id="guestGroup" list="groupOptions" maxlength="80" placeholder="Ex.: FAMÍLIA 22" required><datalist id="groupOptions"></datalist><input id="guestChild" type="checkbox"><label for="guestChild" style="display:inline">Criança</label><div class="editor-actions"><button type="button" id="cancelGuest" class="logout">Cancelar</button><button type="submit" id="saveGuest" class="primary">Salvar</button></div><div id="guestFormMsg" class="msg" role="status"></div></form></dialog>
 <script>
 const SUPABASE_URL = window.SUPABASE_URL || "";
 const SUPABASE_ANON_KEY = window.SUPABASE_ANON_KEY || "";
@@ -79,8 +81,7 @@ async function startApp(){
  const {data:a,error:ae}=await sb.from("ad_attendance").select("*").eq("event_id",EVENT_ID);
  if(ae){console.error(ae);setSync("Erro nas presenças: "+ae.message);return}
  attendance={};(a||[]).forEach(x=>attendance[x.guest_id]=x);
- const groups=[...new Set(guests.map(x=>x.group_name))];
- $("groupFilter").innerHTML='<option value="all">Todas as famílias</option>'+groups.map(g=>`<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join("");
+ refreshGroups();
  render(); setSync("Sincronizado • aguardando atualizações");
  if(channel) await sb.removeChannel(channel);
  channel=sb.channel("ad-presence-"+EVENT_ID)
@@ -88,8 +89,21 @@ async function startApp(){
    const row=payload.new||payload.old;
    if(payload.eventType==="DELETE") delete attendance[row.guest_id]; else attendance[row.guest_id]=row;
    render();setSync("Atualizado em tempo real");
+ }).on("postgres_changes",{event:"*",schema:"public",table:"ad_guests",filter:"event_id=eq."+EVENT_ID},async()=>{
+   try{await loadGuests();refreshGroups();render();setSync("Lista atualizada em tempo real")} catch(error){console.error(error);setSync("Falha ao atualizar lista: "+readableError(error))}
  }).subscribe(status=>{if(status==="SUBSCRIBED")setSync("Conectado • tempo real ativo")});
  } catch(error) { console.error("Falha ao abrir lista:",error); setSync(readableError(error)); }
+}
+async function loadGuests(){
+ const {data,error}=await sb.from("ad_guests").select("*").eq("event_id",EVENT_ID).order("number");
+ if(error)throw error;guests=data||[];
+}
+function refreshGroups(){
+ const groups=[...new Set(guests.map(x=>x.group_name))].sort((a,b)=>a.localeCompare(b,"pt-BR",{numeric:true}));
+ const selected=$("groupFilter").value||"all";
+ $("groupFilter").innerHTML='<option value="all">Todas as famílias</option>'+groups.map(g=>`<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join("");
+ if(groups.includes(selected))$("groupFilter").value=selected;
+ $("groupOptions").innerHTML=groups.map(g=>`<option value="${escapeHtml(g)}"></option>`).join("");
 }
 function render(){
  const present=Object.keys(attendance).length, total=guests.length;
@@ -103,10 +117,38 @@ function render(){
  }).forEach(g=>{
    if(g.group_name!==last){last=g.group_name;html+=`<div class="family">${escapeHtml(last)}</div>`}
    const a=attendance[g.id], is=!!a;
-   html+=`<div class="person"><div class="num">${String(g.number).padStart(3,"0")}</div><div class="name">${escapeHtml(g.name)}${g.is_child?'<div class="meta">Criança • 3 anos</div>':""}</div><span class="status ${is?"in":""}">${is?"Presente":"Pendente"}</span><button class="check ${is?"out":""}" data-id="${g.id}" ${is?"":" "}>${is?"Desfazer":"Confirmar entrada"}</button></div>`;
+   html+=`<div class="person"><div class="num">${String(g.number).padStart(3,"0")}</div><div class="name">${escapeHtml(g.name)}<div class="meta">${escapeHtml(g.group_name)}${g.is_child?" • Criança":""}</div></div><span class="status ${is?"in":""}">${is?"Presente":"Pendente"}</span><button class="check ${is?"out":""}" data-action="toggle" data-id="${g.id}">${is?"Desfazer":"Confirmar entrada"}</button><div class="actions"><button class="edit-btn" data-action="edit" data-id="${g.id}" aria-label="Editar ${escapeHtml(g.name)}">Editar</button><button class="delete-btn" data-action="delete" data-id="${g.id}" aria-label="Excluir ${escapeHtml(g.name)}">Excluir</button></div></div>`;
  });
  $("list").innerHTML=html||'<p class="small">Nenhum convidado encontrado.</p>';
- document.querySelectorAll("[data-id]").forEach(b=>b.addEventListener("click",()=>toggle(b.dataset.id)));
+ $("list").querySelectorAll("[data-action]").forEach(b=>b.addEventListener("click",()=>{
+  if(b.dataset.action==="toggle")toggle(b.dataset.id);
+  if(b.dataset.action==="edit")openGuestEditor(b.dataset.id);
+  if(b.dataset.action==="delete")deleteGuest(b.dataset.id);
+ }));
+}
+let editingGuestId=null;
+function openGuestEditor(id=null){
+ editingGuestId=id;const guest=id?guests.find(g=>g.id===id):null;
+ $("guestDialogTitle").textContent=guest?"Editar pessoa":"Adicionar pessoa";
+ $("guestName").value=guest?.name||"";
+ $("guestGroup").value=guest?guest.group_name:($("groupFilter").value!=="all"?$("groupFilter").value:"");
+ $("guestChild").checked=!!guest?.is_child;$("guestFormMsg").textContent="";$("guestDialog").showModal();$("guestName").focus();
+}
+async function saveGuest(event){
+ event.preventDefault();const name=$("guestName").value.trim(),group_name=$("guestGroup").value.trim();
+ if(!name||!group_name)return;
+ const button=$("saveGuest");button.disabled=true;$("guestFormMsg").textContent="Salvando...";
+ try{
+  if(editingGuestId){const {error}=await sb.from("ad_guests").update({name,group_name,is_child:$("guestChild").checked}).eq("id",editingGuestId).eq("event_id",EVENT_ID);if(error)throw error;}
+  else{const number=Math.max(0,...guests.map(g=>Number(g.number)||0))+1;const {error}=await sb.from("ad_guests").insert({event_id:EVENT_ID,number,name,group_name,is_child:$("guestChild").checked});if(error)throw error;}
+  await loadGuests();refreshGroups();render();$("guestDialog").close();setSync("Lista salva no Supabase");
+ }catch(error){console.error(error);$("guestFormMsg").textContent="Não foi possível salvar: "+readableError(error)}
+ finally{button.disabled=false}
+}
+async function deleteGuest(id){
+ const guest=guests.find(g=>g.id===id);if(!guest||!confirm(`Excluir ${guest.name} (${guest.group_name}) da lista?`))return;
+ try{const {error}=await sb.from("ad_guests").delete().eq("id",id).eq("event_id",EVENT_ID);if(error)throw error;await loadGuests();refreshGroups();render();setSync("Pessoa excluída");}
+ catch(error){console.error(error);alert("Não foi possível excluir: "+readableError(error))}
 }
 async function toggle(id){
  const existing=attendance[id];
@@ -120,8 +162,12 @@ async function toggle(id){
  }
 }
 $("loginBtn").addEventListener("click",login);
+$("addGuestBtn").addEventListener("click",()=>openGuestEditor());
+$("guestForm").addEventListener("submit",saveGuest);
+$("cancelGuest").addEventListener("click",()=>$("guestDialog").close());
 $("password").addEventListener("keydown",e=>{if(e.key==="Enter")login()});
 $("logoutBtn").addEventListener("click",async()=>{if(channel)await sb.removeChannel(channel);await sb.auth.signOut();$("app").classList.add("hidden");$("login").classList.remove("hidden")});
 ["search","filter","groupFilter"].forEach(id=>$(id).addEventListener(id==="search"?"input":"change",render));
 (async()=>{if(!sb){message("O sistema precisa ser conectado ao Supabase antes de entrar.");return}const {data}=await sb.auth.getSession();if(data.session){currentUser=data.session.user;await startApp()}})();
 </script></body></html>
+

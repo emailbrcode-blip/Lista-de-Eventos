@@ -89,7 +89,7 @@ insert into public.ad_guests (event_id, number, name, group_name, is_child) valu
 ('adonai-sitio-2026-12-05', 88, 'ALLANA', 'FAMÍLIA 17', false),
 ('adonai-sitio-2026-12-05', 89, 'ANA JÚLIA', 'FAMÍLIA 17', false),
 ('adonai-sitio-2026-12-05', 90, 'ANA CLARA', 'FAMÍLIA 17', false),
-('adonai-sitio-2026-12-05', 91, 'LÚCIA MARIA', 'FAMÍLIA 17', false),
+('adonai-sitio-2026-12-05', 91, 'AGATHA', 'FAMÍLIA 17', false),
 ('adonai-sitio-2026-12-05', 92, 'DANIEL', 'FAMÍLIA 18', false),
 ('adonai-sitio-2026-12-05', 93, 'LANNA', 'FAMÍLIA 18', false),
 ('adonai-sitio-2026-12-05', 94, 'THAINARA', 'FAMÍLIA 18', false),
@@ -110,7 +110,6 @@ insert into public.ad_guests (event_id, number, name, group_name, is_child) valu
 ('adonai-sitio-2026-12-05', 109, 'MARIA EDUARDA', 'FAMÍLIA 21', false),
 ('adonai-sitio-2026-12-05', 110, 'FRANCISCO SILVA', 'INDIVIDUAIS', false),
 ('adonai-sitio-2026-12-05', 111, 'LUIZ SILVA', 'INDIVIDUAIS', false),
-('adonai-sitio-2026-12-05', 112, 'VERÔNICA', 'INDIVIDUAIS', false),
 ('adonai-sitio-2026-12-05', 113, 'ANDRÉA', 'INDIVIDUAIS', false),
 ('adonai-sitio-2026-12-05', 114, 'PEDRO', 'INDIVIDUAIS', false),
 ('adonai-sitio-2026-12-05', 115, 'ALICE', 'INDIVIDUAIS', false),
@@ -151,5 +150,8 @@ insert into public.ad_guests (event_id, number, name, group_name, is_child) valu
 ('adonai-sitio-2026-12-05', 150, 'EDUARDO', 'INDIVIDUAIS', false),
 ('adonai-sitio-2026-12-05', 151, 'MYRELA', 'INDIVIDUAIS', false),
 ('adonai-sitio-2026-12-05', 152, 'THALES FREIRE', 'INDIVIDUAIS', false),
-('adonai-sitio-2026-12-05', 153, 'LUIZ FERNANDO', 'INDIVIDUAIS', false)
+('adonai-sitio-2026-12-05', 153, 'LUIZ FERNANDO', 'INDIVIDUAIS', false),
+('adonai-sitio-2026-12-05', 154, 'Josué Franco dos Santos', 'FAMÍLIA 22', false),
+('adonai-sitio-2026-12-05', 155, 'Edna J. Da Silva Franco', 'FAMÍLIA 22', false),
+('adonai-sitio-2026-12-05', 156, 'Davi kalebe Franco dos Santos', 'FAMÍLIA 22', false)
 on conflict (event_id, number) do update set name=excluded.name, group_name=excluded.group_name, is_child=excluded.is_child;

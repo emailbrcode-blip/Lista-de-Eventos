@@ -9,8 +9,8 @@ create table if not exists public.ad_guests (
   name text not null,
   group_name text not null,
   is_child boolean not null default false,
-  unique(event_id, number),
-  unique(event_id, name, group_name)
+  -- Nomes podem se repetir dentro da mesma família; o número identifica a pessoa.
+  unique(event_id, number)
 );
 
 create table if not exists public.ad_attendance (
@@ -27,12 +27,24 @@ alter table public.ad_attendance enable row level security;
 
 -- Garante que o papel autenticado possa consultar e registrar presença.
 grant usage on schema public to authenticated;
-grant select on public.ad_guests to authenticated;
+grant select, insert, update, delete on public.ad_guests to authenticated;
 grant select, insert, delete on public.ad_attendance to authenticated;
 
 drop policy if exists "authenticated read guests" on public.ad_guests;
 create policy "authenticated read guests" on public.ad_guests
 for select to authenticated using (true);
+
+drop policy if exists "authenticated insert guests" on public.ad_guests;
+create policy "authenticated insert guests" on public.ad_guests
+for insert to authenticated with check (true);
+
+drop policy if exists "authenticated update guests" on public.ad_guests;
+create policy "authenticated update guests" on public.ad_guests
+for update to authenticated using (true) with check (true);
+
+drop policy if exists "authenticated delete guests" on public.ad_guests;
+create policy "authenticated delete guests" on public.ad_guests
+for delete to authenticated using (true);
 
 drop policy if exists "authenticated read attendance" on public.ad_attendance;
 create policy "authenticated read attendance" on public.ad_attendance
@@ -49,9 +61,15 @@ for delete to authenticated using (true);
 -- Inclui a tabela na publicação usada pelo canal de atualizações em tempo real.
 do $$
 begin
-  alter publication supabase_realtime add table public.ad_attendance;
-exception when duplicate_object then null;
+  begin
+    alter publication supabase_realtime add table public.ad_attendance;
+  exception when duplicate_object then null;
+  end;
+  begin
+    alter publication supabase_realtime add table public.ad_guests;
+  exception when duplicate_object then null;
+  end;
 end $$;
 
--- Ative Realtime para a tabela ad_attendance no painel Database > Publications.
+-- Ative Realtime para ad_attendance e ad_guests em Database > Publications.
 -- Inserção dos convidados será feita pelo arquivo seed_guests.sql.
