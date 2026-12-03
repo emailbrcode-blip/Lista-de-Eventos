@@ -21,8 +21,14 @@ create policy "authenticated delete guests" on public.ad_guests
 
 do $$
 begin
-  alter publication supabase_realtime add table public.ad_guests;
-exception when duplicate_object then null;
+  begin
+    alter publication supabase_realtime add table public.ad_guests;
+  exception when duplicate_object then null;
+  end;
+  begin
+    alter publication supabase_realtime add table public.ad_attendance;
+  exception when duplicate_object then null;
+  end;
 end $$;
 
 -- Correções solicitadas: substituição em Família 17, remoção da Verônica e novos convidados.

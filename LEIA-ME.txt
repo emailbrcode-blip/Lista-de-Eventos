@@ -13,9 +13,12 @@ ARQUIVOS
 1. Abra seu projeto no Supabase e confira se a URL do projeto é
    https://SEU-PROJETO.supabase.co (somente domínio; sem /rest/v1 ou /auth/v1).
    O projeto configurado atualmente usa https://muvktubycbmaipuogrid.supabase.co.
-2. Em Project Settings > API (ou API Keys), copie a chave public/anon.
-3. Abra supabase-config.js e confira/substitua SUPABASE_URL e SUPABASE_ANON_KEY.
-   Use somente a chave public/anon. Nunca publique service_role/secret key.
+2. Abra o projeto que contém a tabela ad_guests. No botão Connect, copie a
+   Project URL. Em Project Settings > API Keys, copie a Publishable key, que
+   começa com sb_publishable_. Esses dois valores precisam ser do mesmo projeto.
+3. Abra supabase-config.js: coloque Project URL em SUPABASE_URL e Publishable
+   key em SUPABASE_PUBLISHABLE_KEY. Use somente a Publishable; nunca publique
+   Secret key (sb_secret_), service_role, senha do banco ou JWT secret.
 4. Se já tem as tabelas online, execute migrate_editable_guests.sql uma vez e,
    em seguida, seed_guests.sql. A migração remove a restrição que impedia nomes
    repetidos e habilita inclusão/edição/exclusão. A carga atualiza a lista para

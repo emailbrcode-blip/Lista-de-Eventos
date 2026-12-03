@@ -4,10 +4,10 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#10233f">
 <title>Portaria | Ministério Adonai</title>
-<script src="./supabase-config.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./supabase-config.js"></script>
 <style>
 :root{--navy:#10233f;--blue:#1769aa;--sky:#e8f2fb;--silver:#e5e9ef;--ink:#182638;--muted:#64748b;--green:#16834b;--red:#b42318}
 *{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:var(--ink);font-family:Inter,Arial,sans-serif}
@@ -41,10 +41,10 @@ main{max-width:1080px;margin:22px auto;padding:0 16px 40px}.panel{background:#ff
 </main>
 <dialog id="guestDialog" class="editor"><form id="guestForm"><h2 id="guestDialogTitle">Adicionar pessoa</h2><label for="guestName">Nome</label><input id="guestName" maxlength="120" required><label for="guestGroup">Família / grupo</label><input id="guestGroup" list="groupOptions" maxlength="80" placeholder="Ex.: FAMÍLIA 22" required><datalist id="groupOptions"></datalist><input id="guestChild" type="checkbox"><label for="guestChild" style="display:inline">Criança</label><div class="editor-actions"><button type="button" id="cancelGuest" class="logout">Cancelar</button><button type="submit" id="saveGuest" class="primary">Salvar</button></div><div id="guestFormMsg" class="msg" role="status"></div></form></dialog>
 <script>
-const SUPABASE_URL = window.SUPABASE_URL || "";
-const SUPABASE_ANON_KEY = window.SUPABASE_ANON_KEY || "";
+const SUPABASE_URL = window.SUPABASE_URL || "https://idhiwhaxpkoikicytxio.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = window.SUPABASE_PUBLISHABLE_KEY || window.SUPABASE_ANON_KEY || "sb_publishable_wNLcwbi-Sjm1OwIChpvhFw_iBlOKhs3";
 const EVENT_ID = "adonai-sitio-2026-12-05";
-const sb = (window.supabase && SUPABASE_URL.startsWith("https://") && SUPABASE_ANON_KEY.length>20) ? window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY) : null;
+const sb = (window.supabase && SUPABASE_URL.startsWith("https://") && SUPABASE_PUBLISHABLE_KEY.startsWith("sb_publishable_")) ? window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY) : null;
 let guests=[], attendance={}, currentUser=null, channel=null;
 const $=id=>document.getElementById(id);
 function message(t){$("loginMsg").textContent=t}
@@ -56,6 +56,7 @@ function readableError(error){
  if(m.includes("email not confirmed"))return "Este e-mail ainda não foi confirmado. Confirme-o ou desative a confirmação em Supabase > Authentication > Providers > Email.";
  if(m.includes("invalid path")||m.includes("not found")||m.includes("404"))return "A URL do Supabase está incorreta. Em supabase-config.js, use apenas https://SEU-PROJETO.supabase.co, sem /rest/v1, /auth/v1 ou outros caminhos.";
  if(m.includes("invalid api key")||m.includes("api key"))return "A chave pública não corresponde à URL do projeto. Copie novamente a Publishable key (sb_publishable_...) do mesmo projeto Supabase.";
+ if(m.includes("permission denied")||m.includes("row-level security")||m.includes("rls"))return "O Supabase bloqueou essa alteração por permissão. Execute migrate_editable_guests.sql no SQL Editor do projeto e tente novamente.";
  if(m.includes("fetch")||m.includes("network"))return "Não foi possível conectar ao Supabase. Confira a URL, a chave pública e sua internet.";
  return error?.message||"Ocorreu um erro inesperado. Tente novamente.";
 }
@@ -87,16 +88,24 @@ async function startApp(){
  channel=sb.channel("ad-presence-"+EVENT_ID)
  .on("postgres_changes",{event:"*",schema:"public",table:"ad_attendance",filter:"event_id=eq."+EVENT_ID},payload=>{
    const row=payload.new||payload.old;
-   if(payload.eventType==="DELETE") delete attendance[row.guest_id]; else attendance[row.guest_id]=row;
+   if(payload.eventType==="DELETE"){
+    const guestId=row.guest_id||Object.keys(attendance).find(id=>attendance[id]?.id===row.id);
+    if(guestId)delete attendance[guestId];
+   }else attendance[row.guest_id]=row;
    render();setSync("Atualizado em tempo real");
  }).on("postgres_changes",{event:"*",schema:"public",table:"ad_guests",filter:"event_id=eq."+EVENT_ID},async()=>{
    try{await loadGuests();refreshGroups();render();setSync("Lista atualizada em tempo real")} catch(error){console.error(error);setSync("Falha ao atualizar lista: "+readableError(error))}
- }).subscribe(status=>{if(status==="SUBSCRIBED")setSync("Conectado • tempo real ativo")});
+ }).subscribe(status=>{
+  if(status==="SUBSCRIBED")setSync("Conectado • tempo real ativo");
+  else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"||status==="CLOSED")setSync("Ações gravam no banco; confira Realtime/publication para sincronizar outros celulares.");
+ });
  } catch(error) { console.error("Falha ao abrir lista:",error); setSync(readableError(error)); }
 }
 async function loadGuests(){
  const {data,error}=await sb.from("ad_guests").select("*").eq("event_id",EVENT_ID).order("number");
  if(error)throw error;guests=data||[];
+ const activeIds=new Set(guests.map(g=>g.id));
+ Object.keys(attendance).forEach(id=>{if(!activeIds.has(id))delete attendance[id]});
 }
 function refreshGroups(){
  const groups=[...new Set(guests.map(x=>x.group_name))].sort((a,b)=>a.localeCompare(b,"pt-BR",{numeric:true}));
@@ -106,7 +115,7 @@ function refreshGroups(){
  $("groupOptions").innerHTML=groups.map(g=>`<option value="${escapeHtml(g)}"></option>`).join("");
 }
 function render(){
- const present=Object.keys(attendance).length, total=guests.length;
+ const total=guests.length, present=guests.filter(g=>!!attendance[g.id]).length;
  $("total").textContent=total;$("present").textContent=present;$("pending").textContent=total-present;
  $("bar").style.width=(total?present/total*100:0)+"%";
  const q=$("search").value.trim().toLocaleLowerCase("pt-BR"), f=$("filter").value, gf=$("groupFilter").value;
@@ -136,30 +145,46 @@ function openGuestEditor(id=null){
 }
 async function saveGuest(event){
  event.preventDefault();const name=$("guestName").value.trim(),group_name=$("guestGroup").value.trim();
- if(!name||!group_name)return;
+ if(!name||!group_name){$("guestFormMsg").textContent="Preencha o nome e a família.";return}
  const button=$("saveGuest");button.disabled=true;$("guestFormMsg").textContent="Salvando...";
  try{
-  if(editingGuestId){const {error}=await sb.from("ad_guests").update({name,group_name,is_child:$("guestChild").checked}).eq("id",editingGuestId).eq("event_id",EVENT_ID);if(error)throw error;}
-  else{const number=Math.max(0,...guests.map(g=>Number(g.number)||0))+1;const {error}=await sb.from("ad_guests").insert({event_id:EVENT_ID,number,name,group_name,is_child:$("guestChild").checked});if(error)throw error;}
+  if(editingGuestId){
+   const {data,error}=await sb.from("ad_guests").update({name,group_name,is_child:$("guestChild").checked}).eq("id",editingGuestId).eq("event_id",EVENT_ID).select("id,name,group_name,is_child,number").maybeSingle();
+   if(error)throw error;if(!data)throw new Error("Nenhuma pessoa foi alterada. Execute migrate_editable_guests.sql no Supabase e confirme as permissões.");
+  }else{
+   const number=Math.max(0,...guests.map(g=>Number(g.number)||0))+1;
+   const {data,error}=await sb.from("ad_guests").insert({event_id:EVENT_ID,number,name,group_name,is_child:$("guestChild").checked}).select("id,name,group_name,is_child,number").single();
+   if(error)throw error;if(!data)throw new Error("O Supabase não retornou a pessoa incluída.");
+  }
   await loadGuests();refreshGroups();render();$("guestDialog").close();setSync("Lista salva no Supabase");
  }catch(error){console.error(error);$("guestFormMsg").textContent="Não foi possível salvar: "+readableError(error)}
  finally{button.disabled=false}
 }
 async function deleteGuest(id){
  const guest=guests.find(g=>g.id===id);if(!guest||!confirm(`Excluir ${guest.name} (${guest.group_name}) da lista?`))return;
- try{const {error}=await sb.from("ad_guests").delete().eq("id",id).eq("event_id",EVENT_ID);if(error)throw error;await loadGuests();refreshGroups();render();setSync("Pessoa excluída");}
- catch(error){console.error(error);alert("Não foi possível excluir: "+readableError(error))}
+ setSync("Excluindo pessoa...");
+ try{
+  const {data,error}=await sb.from("ad_guests").delete().eq("id",id).eq("event_id",EVENT_ID).select("id").maybeSingle();
+  if(error)throw error;if(!data)throw new Error("Nenhum registro foi excluído. Execute migrate_editable_guests.sql e confirme as permissões.");
+  await loadGuests();refreshGroups();render();setSync("Pessoa excluída");
+ }catch(error){console.error(error);alert("Não foi possível excluir: "+readableError(error));setSync("Falha ao excluir pessoa")}
 }
 async function toggle(id){
  const existing=attendance[id];
- if(existing){
-   if(!confirm("Deseja desfazer o registro de presença?"))return;
-   const {error}=await sb.from("ad_attendance").delete().eq("guest_id",id).eq("event_id",EVENT_ID);
-   if(error){console.error(error);alert("Não foi possível desfazer a presença: "+error.message)}
- }else{
-   const {error}=await sb.from("ad_attendance").insert({event_id:EVENT_ID,guest_id:id,checked_in_by:currentUser.id});
-   if(error){console.error(error);alert(error.code==="23505"?"Esta presença já foi registrada em outro celular.":"Não foi possível registrar: "+error.message)}
- }
+ if(existing&&!confirm("Deseja desfazer o registro de presença?"))return;
+ const button=document.querySelector(`[data-action="toggle"][data-id="${id}"]`);if(button)button.disabled=true;
+ try{
+  if(existing){
+   const {data,error}=await sb.from("ad_attendance").delete().eq("guest_id",id).eq("event_id",EVENT_ID).select("id").maybeSingle();
+   if(error)throw error;if(!data)throw new Error("O registro de presença não foi localizado para exclusão.");
+   delete attendance[id];setSync("Presença desfeita");
+  }else{
+   const {data,error}=await sb.from("ad_attendance").insert({event_id:EVENT_ID,guest_id:id,checked_in_by:currentUser.id}).select("id,event_id,guest_id,checked_in_by,checked_in_at").single();
+   if(error)throw error;if(!data)throw new Error("O Supabase não retornou a presença registrada.");
+   attendance[id]=data;setSync("Presença confirmada");
+  }
+  render();
+ }catch(error){console.error(error);alert(error.code==="23505"?"Esta presença já foi registrada em outro celular.":"Não foi possível atualizar: "+readableError(error));setSync("Falha ao atualizar presença")}
 }
 $("loginBtn").addEventListener("click",login);
 $("addGuestBtn").addEventListener("click",()=>openGuestEditor());

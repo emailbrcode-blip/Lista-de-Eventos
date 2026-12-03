@@ -1,3 +1,7 @@
-// Use somente a chave pública anon/publishable. Nunca publique service_role.
-window.SUPABASE_URL = "https://muvktubycbmaipuogrid.supabase.co";
-window.SUPABASE_ANON_KEY = "sb_publishable_97N7-XjGW6pIohiG7igi-A_oWYB_qi6";
+// Cole a URL mostrada em Supabase > Connect > Project URL.
+window.SUPABASE_URL = "https://idhiwhaxpkoikicytxio.supabase.co";
+// Cole a Publishable key de Project Settings > API Keys (começa com sb_publishable_).
+// Não use a Secret key (sb_secret_) nem service_role no navegador.
+window.SUPABASE_PUBLISHABLE_KEY = "sb_publishable_wNLcwbi-Sjm1OwIChpvhFw_iBlOKhs3";
+// Compatibilidade com a versão anterior do index.html durante a atualização do GitHub.
+window.SUPABASE_ANON_KEY = window.SUPABASE_PUBLISHABLE_KEY;
